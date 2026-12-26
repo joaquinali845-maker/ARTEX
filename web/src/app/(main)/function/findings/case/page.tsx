@@ -26,10 +26,11 @@ import { Spinner } from "@/components/ui/spinner";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
+import { displayReport } from "@/lib/protocol-labels";
 import type { FindingCaseDetail } from "@/lib/types";
 
 function CaseDetail() {
-  const { ui } = useUITranslation();
+  const { ui, locale } = useUITranslation();
 
   const params = useSearchParams();
   const id = params.get("id") ?? "";
@@ -158,7 +159,7 @@ function CaseDetail() {
                 </Button>
               ) : null}
               {c.report ? (
-                <Markdown text={c.report} />
+                <Markdown text={displayReport(c.report, locale)} />
               ) : (
                 <p className="text-muted-foreground text-sm">{ui("screen.6d6ba94a0fca2a")}</p>
               )}

@@ -42,6 +42,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { type UITranslate, useUITranslation } from "@/i18n/use-ui-translation";
 import { statusMeta } from "@/lib/status";
+import { displayReport } from "@/lib/protocol-labels";
 import type {
   ActiveFindingRetest,
   Finding,
@@ -158,7 +159,7 @@ export function FindingsTable({
   onDelete,
   selectAllLabel,
 }: FindingsTableProps) {
-  const { ui } = useUITranslation();
+  const { ui, locale } = useUITranslation();
 
   selectAllLabel ??= ui("screen.bc039dd5faffdd");
 
@@ -514,7 +515,7 @@ export function FindingsTable({
                               // whitespace-pre-wrap 让代码块也换行——否则长代码行/长 URL
                               // 会撑宽 colSpan 单元格,把整张表挤出横向滚动条。
                               <div className="min-w-0 break-words rounded-md border bg-background px-3 py-2 [&_pre]:whitespace-pre-wrap">
-                                <Markdown text={rep.text} />
+                                <Markdown text={displayReport(rep.text, locale)} />
                               </div>
                             );
                           })()}

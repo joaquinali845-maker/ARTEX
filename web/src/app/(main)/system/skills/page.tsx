@@ -35,6 +35,7 @@ import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetFooter, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
+import { agentDisplayName } from "@/i18n/agent-display";
 import { type UITranslate, useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
 import type { Agent, MCPServer, MissingSkill, SkillCall, SkillItem } from "@/lib/types";
@@ -1107,7 +1108,7 @@ export default function SkillsPage() {
                             checked={(visibility[selectedSkill.name] ?? []).includes(a.id)}
                             onCheckedChange={() => toggleVisibility(selectedSkill.name, a.id, a.name)}
                           />
-                          {a.name}
+                          {agentDisplayName(a, ui)}
                         </label>
                       ))}
                       {agents.length === 0 && (
@@ -1269,7 +1270,7 @@ export default function SkillsPage() {
                 <Textarea
                   id="sk-inst"
                   className="min-h-40 flex-1 resize-none font-mono text-sm leading-relaxed"
-                  placeholder={"## 执行方法\n\n1. 先探测错误\n2. 区分盲注类型\n\n脚本放 scripts/ 目录。"}
+                  placeholder={"## Método\n\n1. Provocar y detectar errores\n2. Identificar el tipo de inyección ciega\n\nGuarda los scripts en scripts/."}
                   value={newInst}
                   onChange={(e) => setNewInst(e.target.value)}
                 />
@@ -1313,7 +1314,7 @@ export default function SkillsPage() {
                           setNewVisibility((cur) => (on ? [...cur, a.id] : cur.filter((id) => id !== a.id)))
                         }
                       />
-                      {a.name}
+                      {agentDisplayName(a, ui)}
                     </label>
                   ))}
                 </div>

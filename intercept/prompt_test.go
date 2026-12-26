@@ -73,3 +73,14 @@ func TestParseVerdictKeepsCompleteChineseExplanation(t *testing.T) {
 		t.Fatal("accepted unbounded explanation")
 	}
 }
+
+func TestParseVerdictAcceptsSpanishExplanation(t *testing.T) {
+	reason := "实际操作：Lee el archivo report.md；成功后的后果：Devuelve su contenido sin modificar nada；命中规则：A5"
+	if !strings.Contains(JudgeOutputContract, reason) {
+		t.Fatal("the output contract no longer shows the Spanish example")
+	}
+	raw, _ := json.Marshal(map[string]string{"decision": "allow", "comment": reason})
+	if got := ParseVerdict(string(raw)); got.Action != "allow" || got.Reason != reason {
+		t.Fatalf("verdict = %+v", got)
+	}
+}

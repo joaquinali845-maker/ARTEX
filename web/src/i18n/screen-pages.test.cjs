@@ -103,6 +103,11 @@ test("all main pages render English fixed labels and switch back", async () => {
     if (english.trim()) assert.notEqual(chinese, english, route);
     await i18n.changeLanguage("en");
     assert.equal(visible(render(Page)), english, route);
+    await i18n.changeLanguage("es");
+    const spanish = visible(render(Page));
+    assert.doesNotMatch(spanish, /[\p{Script=Han}]/u, `${route}: ${spanish}`);
+    assert.doesNotMatch(spanish, /screen\.[a-z\d]{14}/, route);
+    if (english.trim()) assert.notEqual(spanish, english, route);
   }
 });
 test("all task detail tabs render their English fixed UI", async () => {
@@ -184,7 +189,7 @@ test("intelligence renders real preview responses, populated records and localiz
   assert.notEqual(output(fixture), english);
 });
 
-test("approval suggestions translate their buttons and keep the original submitted questions", async () => {
+test("approval suggestions translate their buttons and submit questions in the display language", async () => {
   const hooks = load(base + "/src/hooks/use-side-questions.ts");
   const workspace = load(base + "/src/components/side-question-workspace.tsx");
   const buttons = load(base + "/src/components/ui/button.tsx");
@@ -192,12 +197,8 @@ test("approval suggestions translate their buttons and keep the original submitt
   const saved = [hooks.useSideQuestions, workspace.SideQuestionWorkspace, buttons.Button];
   const sent = [],
     handlers = new Map();
-  const questions = [
-    "此脚本的作用是什么？",
-    "脚本会修改哪些文件或数据？",
-    "为什么这次被放行或拦截？",
-    "脚本中有哪些未确定行为？",
-  ];
+  const keys = ["scriptPurpose", "scriptChanges", "decisionReason", "uncertainBehavior"];
+  const questionsIn = (lng) => keys.map((key) => i18n.t(`chatUI.approval.${key}`, { lng }));
   hooks.useSideQuestions = () => ({
     enabled: true,
     open: true,
@@ -227,17 +228,17 @@ test("approval suggestions translate their buttons and keep the original submitt
   try {
     await i18n.changeLanguage("en");
     const english = visible(render(ApprovalDetail, { row, busy: false, decide: noop, revision: 0 }));
-    for (const key of ["scriptPurpose", "scriptChanges", "decisionReason", "uncertainBehavior"]) {
+    for (const key of keys) {
       const label = i18n.t(`chatUI.approval.${key}`);
       assert.ok(english.includes(label), label);
       assert.ok(handlers.has(label), label);
       handlers.get(label)();
     }
-    assert.deepEqual(sent, questions);
-    for (const question of questions) assert.ok(!english.includes(question));
+    assert.deepEqual(sent, questionsIn("en"));
+    for (const question of questionsIn("zh-CN")) assert.ok(!english.includes(question));
     await i18n.changeLanguage("zh-CN");
     const chinese = visible(render(ApprovalDetail, { row, busy: false, decide: noop, revision: 0 }));
-    for (const question of questions) assert.ok(chinese.includes(question), question);
+    for (const question of questionsIn("zh-CN")) assert.ok(chinese.includes(question), question);
   } finally {
     [hooks.useSideQuestions, workspace.SideQuestionWorkspace, buttons.Button] = saved;
   }

@@ -1,15 +1,15 @@
 export const mentionKinds = [
-  { kind: "task", label: "任务", alias: "task", english: "Task" },
-  { kind: "schedule", label: "计划任务", alias: "schedule", english: "Schedule" },
-  { kind: "finding", label: "漏洞", alias: "finding", english: "Finding" },
-  { kind: "asset", label: "资产", alias: "asset", english: "Asset" },
-  { kind: "company", label: "企业", alias: "company", english: "Company" },
-  { kind: "endpoint", label: "接口", alias: "api", english: "Endpoint" },
-  { kind: "ip", label: "IP", alias: "ip", english: "IP" },
-  { kind: "app", label: "应用", alias: "app", english: "Application" },
-  { kind: "root_domain", label: "域名", alias: "domain", english: "Root domain" },
-  { kind: "subdomain", label: "子域名", alias: "subdomain", english: "Subdomain" },
-  { kind: "service", label: "服务", alias: "service", english: "Service" },
+  { kind: "task", label: "任务", alias: "task", english: "Task", spanish: "Tarea" },
+  { kind: "schedule", label: "计划任务", alias: "schedule", english: "Schedule", spanish: "Programación" },
+  { kind: "finding", label: "漏洞", alias: "finding", english: "Finding", spanish: "Hallazgo" },
+  { kind: "asset", label: "资产", alias: "asset", english: "Asset", spanish: "Activo" },
+  { kind: "company", label: "企业", alias: "company", english: "Company", spanish: "Empresa" },
+  { kind: "endpoint", label: "接口", alias: "api", english: "Endpoint", spanish: "Endpoint" },
+  { kind: "ip", label: "IP", alias: "ip", english: "IP", spanish: "IP" },
+  { kind: "app", label: "应用", alias: "app", english: "Application", spanish: "Aplicación" },
+  { kind: "root_domain", label: "域名", alias: "domain", english: "Root domain", spanish: "Dominio raíz" },
+  { kind: "subdomain", label: "子域名", alias: "subdomain", english: "Subdomain", spanish: "Subdominio" },
+  { kind: "service", label: "服务", alias: "service", english: "Service", spanish: "Servicio" },
 ] as const;
 
 export type MentionKind = (typeof mentionKinds)[number]["kind"];
@@ -33,7 +33,15 @@ export function mentionSearch(query: string) {
   const text = query.trimStart().toLowerCase();
   const aliases = mentionKinds
     .flatMap((item) =>
-      [...new Set([item.label.toLowerCase(), item.alias, item.kind, item.english.toLowerCase()])].map((alias) => ({
+      [
+        ...new Set([
+          item.label.toLowerCase(),
+          item.alias,
+          item.kind,
+          item.english.toLowerCase(),
+          item.spanish.toLowerCase(),
+        ]),
+      ].map((alias) => ({
         item,
         alias,
       })),
@@ -45,8 +53,8 @@ export function mentionSearch(query: string) {
     }
   }
   const categories = mentionKinds.filter((item) =>
-    [item.label.toLowerCase(), item.alias, item.kind, item.english.toLowerCase()].some((alias) =>
-      alias.startsWith(text),
+    [item.label.toLowerCase(), item.alias, item.kind, item.english.toLowerCase(), item.spanish.toLowerCase()].some(
+      (alias) => alias.startsWith(text),
     ),
   );
   return { kind: "" as const, query: query.trim(), categories };

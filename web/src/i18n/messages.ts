@@ -1,5 +1,6 @@
 import { chatUIMessages } from "./chat-ui-messages";
 import { errorMessages } from "./error-messages";
+import spanish from "./es.json";
 import { findingMessages } from "./finding-messages";
 import { inlineEditorMessages } from "./inline-editor-messages";
 import { notifyMessages } from "./notify-messages";
@@ -337,6 +338,7 @@ const statuses: Record<string, readonly (readonly [string, string, string])[]> =
 };
 
 export const resources = {
+  es: { translation: spanish as Record<string, string> },
   "zh-CN": { translation: Object.fromEntries(Object.entries(messages).map(([key, pair]) => [key, pair[0]])) },
   en: { translation: Object.fromEntries(Object.entries(messages).map(([key, pair]) => [key, pair[1]])) },
 };

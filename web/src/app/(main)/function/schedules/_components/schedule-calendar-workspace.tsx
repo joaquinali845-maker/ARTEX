@@ -641,8 +641,7 @@ export function ScheduleCalendarWorkspace({
   renderTimeline: (id: number) => React.ReactNode;
   listViewContent: React.ReactNode;
 }) {
-  const { t: translate, i18n, isEn } = useLiveTranslation();
-  const locale = i18n.resolvedLanguage ?? "zh-CN";
+  const { t: translate, locale, isEn } = useLiveTranslation();
   const { statusText, timezoneLabel, windowLabel, formatDateValue } = scheduleDisplay(translate, locale);
 
   // Calibrate server clock offset (ms) when server_time arrives.
@@ -1579,7 +1578,7 @@ export function ScheduleCalendarWorkspace({
                     proxy_url: item.proxy_url,
                     effective_proxy: item.effective_proxy,
                   },
-                  isEn,
+                  locale,
                   proxyPool,
                 )}
               </Badge>
@@ -2797,7 +2796,7 @@ export function ScheduleCalendarWorkspace({
                                             proxy_url: ev.schedule.proxy_url,
                                             effective_proxy: ev.schedule.effective_proxy,
                                           },
-                                          isEn,
+                                          locale,
                                           proxyPool,
                                         )}
                                       </span>

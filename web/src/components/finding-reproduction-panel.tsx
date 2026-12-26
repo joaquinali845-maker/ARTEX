@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { type UITranslate, useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
+import { displayReport } from "@/lib/protocol-labels";
 import type { Finding, FindingTrafficBinding, FindingTrafficDetail } from "@/lib/types";
 
 type ReproductionStep = {
@@ -264,7 +265,7 @@ function PacketDisclosure({
 }
 
 export function FindingReproductionPanel({ finding, contextTask }: { finding: Finding; contextTask?: string }) {
-  const { ui } = useUITranslation();
+  const { ui, locale } = useUITranslation();
 
   const steps = React.useMemo(
     () => parseSteps(finding.report ?? "", finding.evidence || finding.summary, ui),
@@ -310,7 +311,7 @@ export function FindingReproductionPanel({ finding, contextTask }: { finding: Fi
       <CardContent className="space-y-3">
         {overviewSections.map((section) => (
           <div key={section.heading} className="rounded-lg bg-muted/30 px-3 py-2.5 text-sm">
-            <Markdown text={`## ${section.heading}\n\n${section.content}`} />
+            <Markdown text={displayReport(`## ${section.heading}\n\n${section.content}`, locale)} />
           </div>
         ))}
         {steps.map((step, index) => {
@@ -335,9 +336,9 @@ export function FindingReproductionPanel({ finding, contextTask }: { finding: Fi
         })}
         {outcome || rootCause || remediation ? (
           <div className="space-y-3 border-t pt-3">
-            {outcome ? <Markdown text={`## 最终结果\n\n${outcome}`} /> : null}
-            {rootCause ? <Markdown text={`## 根因分析\n\n${rootCause}`} /> : null}
-            {remediation ? <Markdown text={`## 修复建议\n\n${remediation}`} /> : null}
+            {outcome ? <Markdown text={displayReport(`## 最终结果\n\n${outcome}`, locale)} /> : null}
+            {rootCause ? <Markdown text={displayReport(`## 根因分析\n\n${rootCause}`, locale)} /> : null}
+            {remediation ? <Markdown text={displayReport(`## 修复建议\n\n${remediation}`, locale)} /> : null}
           </div>
         ) : null}
       </CardContent>

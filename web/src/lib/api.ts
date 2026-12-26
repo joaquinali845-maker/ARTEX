@@ -164,13 +164,13 @@ let basicAuthProbe: Promise<void> | null = null;
 // Basic credentials without replacing an API request's Bearer authorization.
 // Keep the admin token and collapse concurrent failures into one reload.
 export async function apiFetch(input: string, init?: RequestInit): Promise<Response> {
-  if (basicAuthReloading) throw new Error("访问验证已过期，正在重新验证");
+  if (basicAuthReloading) throw new Error("La verificación de acceso caducó; se está renovando");
   const response = await fetch(input, init);
-  if (basicAuthReloading) throw new Error("访问验证已过期，正在重新验证");
+  if (basicAuthReloading) throw new Error("La verificación de acceso caducó; se está renovando");
   if (response.status === 401 && response.headers.get("X-Artex-Auth") === "basic") {
     basicAuthReloading = true;
     window.location.reload();
-    throw new Error("访问验证已过期，正在重新验证");
+    throw new Error("La verificación de acceso caducó; se está renovando");
   }
   return response;
 }
@@ -844,7 +844,7 @@ export const api = {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: fd,
     });
-    if (!r.ok) throw new Error(`上传失败: ${r.status}`);
+    if (!r.ok) throw new Error(`Error al subir: ${r.status}`);
     return r.json() as Promise<{ uploaded: number }>;
   },
   workspaceDownload: async (path: string) => {
@@ -857,7 +857,7 @@ export const api = {
       const r = await apiFetch(`/api/workspace/download?path=${encodeURIComponent(path)}`, {
         headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       });
-      if (!r.ok) throw new Error(`下载失败: ${r.status}`);
+      if (!r.ok) throw new Error(`Error al descargar: ${r.status}`);
       contentDisposition = r.headers.get("Content-Disposition") ?? "";
       blob = await r.blob();
     }
@@ -1507,7 +1507,7 @@ export const api = {
       headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
       body: fd,
     });
-    if (!r.ok) throw new Error(`上传失败: ${r.status} ${await r.text()}`);
+    if (!r.ok) throw new Error(`Error al subir: ${r.status} ${await r.text()}`);
     return r.json() as Promise<{ attachments: ChatAttachment[] }>;
   },
   stopChat: (taskId: string) => post<{ status: string }>(`/tasks/${taskId}/chat/stop`, {}),
@@ -1797,7 +1797,7 @@ export const api = {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
     });
     const body = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(body?.error || `上传失败(${r.status})`);
+    if (!r.ok) throw new Error(body?.error || `Error al subir (${r.status})`);
     return body;
   },
   deleteSkill: (name: string) => del<{ deleted: string }>(`/skills/${name}`),

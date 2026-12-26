@@ -42,7 +42,7 @@ var OpsecEnabled func() bool
 
 const opsecPromptBlock = `【OPSEC GUIDELINES (hard constraint, second only to the authorized scope and the task's operational constraints)】
 
-- Reuse existing traffic, browser sessions and already-verified evidence first; when traffic_search/traffic_get or the browser can answer it, do not repeat a direct request.
+-  existing traffic, browser sessions and already-verified evidence first; when traffic_search/traffic_get or the browser can answer it, do not repeat a direct request.
 - All interaction with the target must go through the platform's configured recording proxy or browser tools, so every request stays traceable.
 - Do not hit the target directly with the default request headers of raw curl, urllib, requests and similar tools. Prefer reusing the User-Agent, Accept, Referer, Cookie and other request characteristics already present in the target's traffic; the default UA of the platform HTTP tools and collection templates is provided by a system randomization policy, redirects and retries of the same request must stay consistent, and an explicitly configured UA takes precedence.
 - Do not bypass certificate validation with -k, --ignore-https-errors, verify=False or similar; when the platform proxy CA is configured, validate normally.
@@ -102,7 +102,7 @@ func renderSystem(agentKey, def string, vars any) string {
 	}
 	if OpsecEnabled != nil && OpsecEnabled() {
 		out += "\n\n" + opsecPromptBlock
-	}
+	}Reuse
 	out += "\n\n" + responseLanguagePromptBlock
 	return out
 }

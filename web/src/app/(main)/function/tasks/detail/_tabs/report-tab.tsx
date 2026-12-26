@@ -9,10 +9,11 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
+import { displayReport } from "@/lib/protocol-labels";
 import { copyText } from "@/lib/utils";
 
 export function ReportTab({ taskId }: { taskId: string }) {
-  const { ui } = useUITranslation();
+  const { ui, locale } = useUITranslation();
 
   const [report, setReport] = React.useState<string>("");
   const [loading, setLoading] = React.useState(true);
@@ -60,7 +61,7 @@ export function ReportTab({ taskId }: { taskId: string }) {
   } else if (report) {
     content = (
       <div className="max-h-[60vh] overflow-auto rounded-md border bg-muted/20 p-4">
-        <Markdown text={report} />
+        <Markdown text={displayReport(report, locale)} />
       </div>
     );
   } else {

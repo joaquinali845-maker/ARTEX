@@ -48,6 +48,7 @@ import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { pickText } from "@/i18n/config";
 import { useLiveTranslation } from "@/i18n/use-live-translation";
 import { type UITranslate, useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
@@ -191,8 +192,8 @@ const STATUS_BUCKETS = ["2xx", "3xx", "4xx", "5xx"];
 
 export function TrafficHistory({ taskId }: { taskId?: string }) {
   const { ui, liveUI } = useUITranslation();
-  const { isEn } = useLiveTranslation();
-  const L = (zh: string, en: string) => (isEn ? en : zh);
+  const { locale } = useLiveTranslation();
+  const L = (zh: string, en: string, es: string) => pickText(locale, zh, en, es);
   const [protocolTab, setProtocolTab] = React.useState<"http" | "flows" | "dns">("http");
 
   const taskScoped = Boolean(taskId);
@@ -258,10 +259,18 @@ export function TrafficHistory({ taskId }: { taskId?: string }) {
         const updated = await api.updateGatewaySettings({ store_error_traffic: checked });
         setStoreErrorTraffic(Boolean(updated.store_error_traffic));
         setTraffic((cur) => (cur ? { ...cur, store_error_traffic: Boolean(updated.store_error_traffic) } : cur));
-        const enabledMsg = isEn ? "Error traffic storage enabled" : "已开启错误流量存储（连接失败/DNS 错误将落库）";
-        const disabledMsg = isEn
-          ? "Error traffic storage disabled"
-          : "已关闭错误流量存储（默认仅存储正常、透传与拦截流量）";
+        const enabledMsg = pickText(
+          locale,
+          "已开启错误流量存储（连接失败/DNS 错误将落库）",
+          "Error traffic storage enabled",
+          "Almacenamiento de tráfico con errores activado",
+        );
+        const disabledMsg = pickText(
+          locale,
+          "已关闭错误流量存储（默认仅存储正常、透传与拦截流量）",
+          "Error traffic storage disabled",
+          "Almacenamiento de tráfico con errores desactivado",
+        );
         toast.success(updated.store_error_traffic ? enabledMsg : disabledMsg);
       } catch (e) {
         setStoreErrorTraffic(prev);
@@ -270,7 +279,7 @@ export function TrafficHistory({ taskId }: { taskId?: string }) {
         setSavingStoreError(false);
       }
     },
-    [isEn, storeErrorTraffic],
+    [locale, storeErrorTraffic],
   );
 
   // Debounce both filters so we don't refetch on every keystroke.
@@ -592,10 +601,11 @@ export function TrafficHistory({ taskId }: { taskId?: string }) {
           title={L(
             "默认关闭：正常、透传与黑名单拦截流量默认存储，连接失败/超时与 DNS 解析错误不落库；与「代理与出口」页配置实时同步。",
             "Off by default: allowed, passthrough, and blocked traffic are stored while connection/DNS errors are dropped. Synced live with Proxy & Egress.",
+            "Desactivado por defecto: se guarda el tráfico permitido, directo y bloqueado, y se descartan los errores de conexión/DNS. Sincronizado en vivo con Proxy y salida.",
           )}
         >
           <Label htmlFor="traffic-store-error" className="cursor-pointer text-xs font-normal text-muted-foreground">
-            {L("存储错误流量", "Store error traffic")}
+            {L("存储错误流量", "Store error traffic", "Guardar tráfico con errores")}
           </Label>
           <Switch
             id="traffic-store-error"

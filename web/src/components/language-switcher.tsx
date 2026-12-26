@@ -12,6 +12,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { type AppLocale, LOCALE_STORAGE_KEY, resolveLocale } from "@/i18n/config";
 
+const LANGUAGE_NAMES: Record<AppLocale, string> = { es: "Español", "zh-CN": "简体中文", en: "English" };
+
 export function LanguageSwitcher() {
   const { t, i18n } = useTranslation();
   const locale = resolveLocale(i18n.resolvedLanguage);
@@ -26,17 +28,15 @@ export function LanguageSwitcher() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="shrink-0 gap-2 px-2 sm:px-3"
-          aria-label={t("language.change")}
-        >
+        <Button variant="ghost" size="sm" className="shrink-0 gap-2 px-2 sm:px-3" aria-label={t("language.change")}>
           <Languages className="size-4" aria-hidden="true" />
-          <span className="hidden sm:inline">{locale === "en" ? "English" : "简体中文"}</span>
+          <span className="hidden sm:inline">{LANGUAGE_NAMES[locale]}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" aria-label={t("language.label")}>
+        <DropdownMenuItem onClick={() => selectLanguage("es")} aria-current={locale === "es"}>
+          Español
+        </DropdownMenuItem>
         <DropdownMenuItem onClick={() => selectLanguage("zh-CN")} aria-current={locale === "zh-CN"}>
           简体中文
         </DropdownMenuItem>

@@ -807,7 +807,7 @@ function ChatView({
   return (
     <SideQuestionWorkspace
       side={side}
-      label={agent?.name ?? conv.agent_key}
+      label={agent ? agentDisplayName(agent, translate) : conv.agent_key}
       composerLayout="inline"
       noSnapshotHint={translate("overview.sideQuestionUnavailable")}
       emptyDescription={translate("overview.sideQuestionHelp")}
@@ -815,7 +815,7 @@ function ChatView({
       {/* header: which agent + live + token meta */}
       <div className="flex min-w-0 flex-wrap items-center gap-2 border-b px-4 py-2.5">
         <Bot className="text-muted-foreground size-4 shrink-0" />
-        <span className="min-w-0 max-w-48 truncate text-sm font-medium">{agent?.name ?? conv.agent_key}</span>
+        <span className="min-w-0 max-w-48 truncate text-sm font-medium">{agent ? agentDisplayName(agent, translate) : conv.agent_key}</span>
         <span className="text-muted-foreground hidden shrink-0 font-mono text-xs sm:inline">{conv.agent_key}</span>
         {agent && !agent.builtin && (
           <Badge variant="outline" className="shrink-0 px-1.5 py-0 text-[10px]">
@@ -854,7 +854,7 @@ function ChatView({
         <div className="min-w-0 max-w-full px-4 py-3" ref={contentRef}>
           {messages.length === 0 && !running ? (
             <div className="text-muted-foreground py-10 text-center text-sm">
-              {translate("overview.startChat", { name: agent?.name ?? conv.agent_key })}
+              {translate("overview.startChat", { name: agent ? agentDisplayName(agent, translate) : conv.agent_key })}
             </div>
           ) : (
             <>
@@ -1009,7 +1009,7 @@ const ConversationItem = React.memo(function ConversationItem({
             {showAgent && (
               <>
                 <Bot className="size-3 shrink-0" />
-                <span className="min-w-0 truncate">{agent?.name ?? conv.agent_key}</span>
+                <span className="min-w-0 truncate">{agent ? agentDisplayName(agent, translate) : conv.agent_key}</span>
                 <span className="shrink-0">·</span>
               </>
             )}
@@ -1097,8 +1097,8 @@ function AgentGroupHeader({
       aria-expanded={!collapsed}
       title={
         collapsed
-          ? translate("overview.expandGroup", { name: group.name })
-          : translate("overview.collapseGroup", { name: group.name })
+          ? translate("overview.expandGroup", { name: agentDisplayName(group, translate) })
+          : translate("overview.collapseGroup", { name: agentDisplayName(group, translate) })
       }
       className={cn(
         "sticky top-0 z-10 flex min-w-0 items-center gap-1.5 rounded-md bg-card px-1.5 py-1 text-left font-medium text-[11px] transition-colors hover:bg-accent/50",
@@ -1107,7 +1107,7 @@ function AgentGroupHeader({
     >
       <ChevronRightIcon className={cn("size-3 shrink-0 transition-transform", !collapsed && "rotate-90")} />
       <Bot className="size-3 shrink-0" />
-      <span className="min-w-0 flex-1 truncate">{group.name}</span>
+      <span className="min-w-0 flex-1 truncate">{agentDisplayName(group, translate)}</span>
       {collapsed && hasActive && (
         <span
           className="size-1.5 shrink-0 rounded-full bg-primary"

@@ -13,7 +13,7 @@ func TestRenderSystemOverrideAndFallback(t *testing.T) {
 	})
 	ProhibitedTargetsEnabled = nil
 	OpsecEnabled = nil
-	wantSuffix := "\n\n" + prohibitedTargetsPromptBlock
+	wantSuffix := "\n\n" + prohibitedTargetsPromptBlock + "\n\n" + responseLanguagePromptBlock
 
 	// no override → built-in default + mandatory prohibited-targets red line
 	PromptOverride = nil
@@ -124,7 +124,7 @@ func TestProhibitedTargetsBlockToggle(t *testing.T) {
 	} {
 		ProhibitedTargetsEnabled = tc.hook
 		for _, role := range collectAll() {
-			for _, want := range []string{"禁止目标红线", "*.gov", "*.edu", "*.mil", "*.int"} {
+			for _, want := range []string{"禁止目标红线", "*.gov", "*.edu", "*.mil", "*.int", responseLanguagePromptBlock} {
 				if !strings.Contains(role.got, want) {
 					t.Errorf("[%s] %s prompt missing %q", tc.label, role.name, want)
 				}

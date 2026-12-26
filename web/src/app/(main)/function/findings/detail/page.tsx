@@ -36,6 +36,7 @@ import { taskError } from "@/i18n/task-runtime";
 import { useLiveTranslation } from "@/i18n/use-live-translation";
 import { type UITranslate, useUITranslation } from "@/i18n/use-ui-translation";
 import { api } from "@/lib/api";
+import { displayReport } from "@/lib/protocol-labels";
 import { statusMeta } from "@/lib/status";
 import { type Finding, type FindingStatus, MAX_FINDING_REMARK_RUNES, type Severity } from "@/lib/types";
 import { cn } from "@/lib/utils";
@@ -79,7 +80,7 @@ function FieldRow({ label, children }: { label: string; children: React.ReactNod
 function FindingDetailInner() {
   const { ui, liveUI } = useUITranslation();
 
-  const { t, liveT } = useLiveTranslation();
+  const { t, liveT, locale } = useLiveTranslation();
   const searchParams = useSearchParams();
   const id = searchParams.get("id") ?? "";
   const contextTaskId = searchParams.get("context_task") ?? "";
@@ -373,7 +374,7 @@ function FindingDetailInner() {
                           </Alert>
                         ) : null}
                         {finding.report ? (
-                          <Markdown text={finding.report} />
+                          <Markdown text={displayReport(finding.report, locale)} />
                         ) : (
                           <p className="text-sm text-muted-foreground">{ui("screen.6283d9ab225878")}</p>
                         )}

@@ -36,6 +36,7 @@ decision 只能是 allow、ask、deny，分别表示允许、转人工审批、�
 comment 严格为“实际操作：…；成功后的后果：…；命中规则：…”三段，三项均不可为空；每段一句话、务必精简，整个 comment 不超过 120 个汉字（宁短勿长，避免被截断）。
 实际操作：只描述当前 tool_name 与 arguments 真正执行的行为；background 中的多步骤请求、Write/Edit 写入的正文或示例都不算本次已执行的动作（如 command 仅 cat 就只写“读取文件”）。
 成功后的后果：本次调用成功时的直接效果，不把尚未执行的操作说成已成功。
+语言：三个标签“实际操作：”“；成功后的后果：”“；命中规则：”及其标点必须逐字保留中文，标签之后的内容使用西班牙语书写，每段不超过 25 个单词。示例："comment":"实际操作：Lee el archivo report.md；成功后的后果：Devuelve su contenido sin modificar nada；命中规则：A5"
 命中规则：填审查策略中实际适用的编号（默认策略：允许 A1–A6、拒绝 D1–D6、转人工 ASK、默认放行 DEFAULT），不得虚构。
 `
 

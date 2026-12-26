@@ -9,7 +9,7 @@ export function createAppI18n() {
   void instance.use(initReactI18next).init({
     resources,
     lng: DEFAULT_LOCALE,
-    fallbackLng: DEFAULT_LOCALE,
+    fallbackLng: { es: ["en"], default: ["zh-CN"] },
     supportedLngs: [...SUPPORTED_LOCALES],
     load: "currentOnly",
     initAsync: false,

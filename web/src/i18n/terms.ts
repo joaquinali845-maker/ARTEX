@@ -32,10 +32,6 @@ export const termsMessages = {
     "严禁将本软件用于任何实际的渗透测试、攻防对抗、红蓝演练或生产环境；",
     "Using this software for actual penetration testing, adversarial security exercises, red-team or blue-team exercises, or production environments is strictly prohibited;",
   ],
-  "terms.noCrime": [
-    "严禁将本软件用于非法入侵、数据窃取、勒索、拒绝服务（DoS/DDoS）或任何破坏性、犯罪性活动；",
-    "Using this software for unauthorized access, data theft, extortion, denial of service (DoS/DDoS), or any destructive or criminal activity is strictly prohibited;",
-  ],
   "terms.noTampering": [
     "严禁移除、篡改或规避本软件及其输出中的任何版权、许可或安全提示信息；",
     "Removing, altering or circumventing any copyright, license or security notice in this software or its output is strictly prohibited;",

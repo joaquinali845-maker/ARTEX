@@ -40,21 +40,26 @@ const { useLiveTranslation } = loadSource("use-live-translation.ts");
 
 test("translation resources are complete and preserve interpolation parameters", () => {
   assert.deepEqual(Object.keys(resources.en.translation).sort(), Object.keys(resources["zh-CN"].translation).sort());
+  assert.deepEqual(Object.keys(resources.es.translation).sort(), Object.keys(resources["zh-CN"].translation).sort());
   for (const key of Object.keys(resources.en.translation)) {
     const english = resources.en.translation[key];
     assert.ok(english.trim(), key);
     const params = (text) => [...text.matchAll(/\{\{(.*?)\}\}/g)].map((m) => m[1]).sort();
     assert.deepEqual(params(english), params(resources["zh-CN"].translation[key]), key);
+    const spanish = resources.es.translation[key];
+    assert.ok(spanish.trim(), key);
+    assert.doesNotMatch(spanish, /\p{Script=Han}/u, key);
+    assert.deepEqual(params(spanish), params(english), key);
   }
 });
 
-test("instances start in Chinese, switch synchronously and remain isolated", async () => {
+test("instances start in Spanish, switch synchronously and remain isolated", async () => {
   const first = createAppI18n();
   const second = createAppI18n();
-  assert.equal(first.t("auth.login"), "登录");
+  assert.equal(first.t("auth.login"), "Iniciar sesión");
   await first.changeLanguage("en");
   assert.equal(first.t("auth.login"), "Sign in");
-  assert.equal(second.t("auth.login"), "登录");
+  assert.equal(second.t("auth.login"), "Iniciar sesión");
   assert.equal(first.t("mention.searchType", { kind: "Endpoint" }), "Search Endpoint");
   assert.equal(first.t("pagination.range", { from: 1, to: 10, total: 23 }), "1–10 of 23 records");
   assert.equal(first.t("pagination.range", { from: 1, to: 1, total: 1, count: 1 }), "1–1 of 1 record");
@@ -64,7 +69,8 @@ test("instances start in Chinese, switch synchronously and remain isolated", asy
 });
 
 test("unsupported saved locale values use the deterministic static default", () => {
-  for (const value of [undefined, null, "", "fr", "corrupted", "zh-TW"]) assert.equal(resolveLocale(value), "zh-CN");
+  for (const value of [undefined, null, "", "fr", "corrupted", "es-AR"]) assert.equal(resolveLocale(value), "es");
+  for (const value of ["zh-CN", "zh-TW"]) assert.equal(resolveLocale(value), "zh-CN");
   for (const value of ["en", "en-US", "EN-gb"]) assert.equal(resolveLocale(value), "en");
 });
 
@@ -82,9 +88,9 @@ test("localized error text keeps raw server details as fallback", async () => {
 
 test("settings search accepts both languages independently of the display language", async () => {
   const i18n = createAppI18n();
-  for (const locale of ["en", "zh-CN"]) {
+  for (const locale of ["es", "en", "zh-CN"]) {
     await i18n.changeLanguage(locale);
-    for (const query of ["截图", "SCREENSHOTS", "  OpSec  "]) {
+    for (const query of ["截图", "SCREENSHOTS", "capturas", "  OpSec  "]) {
       assert.ok(matchesSettingsQuery(i18n, "settings.keywords.browserSecurity", query), `${locale}: ${query}`);
     }
     assert.ok(matchesSettingsQuery(i18n, "settings.keywords.globalProxy", "reconnection"));
@@ -106,7 +112,7 @@ test("settings translation callbacks read the active provider's language after s
   }
   assert.equal(
     renderToStaticMarkup(React.createElement(I18nextProvider, { i18n }, React.createElement(Probe))),
-    "<span>系统与账号</span>",
+    "<span>Sistema y cuenta</span>",
   );
   await i18n.changeLanguage("en");
   // In-flight callbacks do not retain the language from the original render.
@@ -216,25 +222,27 @@ test("render translations invalidate caches while lifecycle translations keep a 
             return memo;
           },
         };
+      if (id === "./config") return loadSource("config.ts");
       if (id === "react-i18next") return { useTranslation: () => ({ i18n, t: i18n.getFixedT(i18n.language) }) };
       throw new Error(`Unexpected dependency: ${id}`);
     },
   });
-  const chinese = exports.useLiveTranslation();
-  assert.equal(chinese.t("settings.category.system"), "系统与账号");
+  const spanish = exports.useLiveTranslation();
+  assert.equal(spanish.t("settings.category.system"), "Sistema y cuenta");
   await i18n.changeLanguage("en");
   const english = exports.useLiveTranslation();
   // React Compiler can now invalidate text cached against the render function.
-  assert.notEqual(english.t, chinese.t);
+  assert.notEqual(english.t, spanish.t);
   assert.equal(english.t("settings.category.system"), "System and account");
   // Switching languages does not retrigger effects that populate editable fields.
-  assert.equal(english.liveT, chinese.liveT);
-  assert.equal(chinese.liveT("settings.category.system"), "System and account");
+  assert.equal(english.liveT, spanish.liveT);
+  assert.equal(spanish.liveT("settings.category.system"), "System and account");
 });
 
 test("execution labels switch language without translating cached commands or tool output", async () => {
   const { formatToolDetail, toolInputText } = loadSource("../lib/execution-display.ts");
   const i18n = createAppI18n();
+  await i18n.changeLanguage("zh-CN");
   const command = 'printf "用户输入"';
   const output = "原始工具输出\nAI 输出也保持原文";
   const parts = [
@@ -412,6 +420,7 @@ test("task summaries, archive eligibility and category scope labels switch witho
     }).outputText,
   );
   const i18n = createAppI18n();
+  await i18n.changeLanguage("zh-CN");
   const translate = i18n.t.bind(i18n);
   const counts = {
     assets_deleted: 1,
